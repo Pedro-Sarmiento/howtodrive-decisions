@@ -1,22 +1,22 @@
 # How to Drive 🎃
 
-Un experimento de conducción por voz con modelos de decisiones en el navegador.Das indicaciones en inglés y una conductora las ejecuta en un circuito creado en Blender. Ambientado en Halloween por la época del año en la que estamos.
+A voice-driving experiment with decision models running in the browser. You give directions in English and a driver follows them around a circuit built in Blender. Halloween-themed, because of the time of year it was made.
 
-![Circuito de Halloween](docs/media/halloween-circuit.png)
+![Halloween circuit](docs/media/halloween-circuit.png)
 
-## Vídeo: cómo funciona
+## Video: how it works
 
-[![Ver el vídeo explicativo sin audio](docs/media/demo-panel.png)](docs/media/howtodrive-explained.mp4)
+[![Watch the explainer video (no audio)](docs/media/demo-panel.png)](docs/media/howtodrive-explained.mp4)
 
-La captura utiliza audios sintéticos de prueba y resultados reales del modelo. [Descargar MP4](docs/media/howtodrive-explained.mp4) · [Composición de Remotion](video/)
+The recording uses synthetic test audio and real model outputs. [Download MP4](docs/media/howtodrive-explained.mp4) · [Remotion composition](video/)
 
-## Por qué existe
+## Why it exists
 
-La curiosidad por Jev de TypeSafe y Kev, junto con una noticia sobre los costes de IA de un juego de conducción por voz, dio origen a este prototipo. Aquí la interacción se limita a conducir: no hay diálogo generado ni personalidad simulada.
+Curiosity about TypeSafe's Jev and Kev, together with a news story about the AI costs of a voice-driving game, led to this prototype. Interaction here is limited to driving: there is no generated dialogue and no simulated personality.
 
-## Ejecutar
+## Run
 
-Requiere Node.js 22.12. Las pruebas del proyecto se hicieron en Chrome sobre un Mac M4 con WebGPU.
+Requires Node.js 22.12. The project was tested in Chrome on an M4 Mac with WebGPU.
 
 ```sh
 cd web
@@ -24,22 +24,21 @@ npm ci
 npm run dev
 ```
 
-Abre la URL de Vite y pulsa **Activar voz**. La primera carga descarga los modelos (aproximadamente 750 MB para Kev small y 155 MB para Whisper en WebGPU). Hace falta conexión para descargar pesos y recursos; el procesamiento posterior ocurre en el navegador.
+Open the Vite URL and click **Enable voice**. The first load downloads the models (about 750 MB for Kev small and 155 MB for Whisper on WebGPU). A connection is needed to download weights and assets; all later processing happens in the browser.
 
-Tras activar la voz, mantén pulsado espacio para hablar: `start`, `stop`, `turn left`, `turn right`, `reverse`. También puedes probar con G/S/A/D/B. El panel derecho muestra la transcripción, la acción y sus probabilidades.
+Once voice is enabled, hold the space bar to talk: `start`, `stop`, `turn left`, `turn right`, `reverse`. You can also use G/S/A/D/B. The right-hand panel shows the transcript, the chosen action and its probabilities.
 
-## Cómo funciona
+## How it works
 
-1. **Whisper tiny** transcribe el audio en inglés.
-2. Una regla filtra negaciones y órdenes diferidas.
-3. **Kev small** evalúa si existe una orden inmediata y escoge entre cinco acciones.
-4. Si supera el umbral configurado, el juego aplica la acción. En caso contrario, mantiene el estado.
-5. **Three.js** muestra la escena y **Rapier** gestiona las físicas.
+1. **Whisper tiny** transcribes the English audio.
+2. A rule filters out negations and deferred commands.
+3. **Kev small** decides whether there is an immediate command and picks one of five actions.
+4. If the score clears the configured threshold, the game applies the action; otherwise it keeps the current state.
+5. **Three.js** renders the scene and **Rapier** handles the physics.
 
-Los modelos se integran mediante [RunOnWeb](https://runonweb.ai/), la librería de [midudev](https://github.com/midudev/runonweb.ai), usando `runonweb/stt` y `runonweb/classify`. RunOnWeb descarga los pesos desde Hugging Face; no se incluyen en este repositorio ni requieren una API de inferencia propia.
+The models are integrated through [RunOnWeb](https://runonweb.ai/), the library by [midudev](https://github.com/midudev/runonweb.ai), using `runonweb/stt` and `runonweb/classify`. RunOnWeb downloads the weights from Hugging Face; they are not included in this repository and no inference API of your own is needed.
 
-
-## Validación y límites
+## Validation and limits
 
 ```sh
 cd web
@@ -47,24 +46,28 @@ npm test
 npm run build
 ```
 
-`/bench.html` contiene el banco de clasificación; `/voice.html`, el diagnóstico de voz. Los audios sintéticos de `web/public/tts/` permiten repetir pruebas. Las frases reservadas no deben convertirse en ejemplos del clasificador.
+`/bench.html` holds the classification benchmark and `/voice.html` the voice diagnostics. The synthetic audio in `web/public/tts/` makes tests repeatable. Held-out phrases must not be turned into classifier examples.
 
-Las mediciones anteriores registran 66/68 frases correctas y unos 330 ms de media para Kev en Chrome/M4. Incluyen frases de desarrollo y reservadas, y no representan precisión general ni latencia completa de voz.
+Earlier measurements recorded 66/68 correct phrases and around 330 ms average for Kev in Chrome on an M4. They include development and held-out phrases, and do not represent general accuracy or full voice latency.
 
-El build produce `web/dist/`. Algunos WASM superan 25 MiB.
+The build outputs `web/dist/`. Some WASM files exceed 25 MiB.
 
-## Estructura
+## Structure
 
-- `web/src/`: juego, voz, decisiones y diagnósticos.
-- `web/public/`: GLB, pista, decodificadores y audios de prueba.
-- `blender/escena.py`: fuente procedural de la escena; regenerarla sustituye los cambios manuales.
-- `blender/export_glb.py`: exportación del archivo `.blend` a GLB.
-- `docs/media/`: imagen y demostración del proyecto.
+- `web/src/`: game, voice, decisions and diagnostics.
+- `web/public/`: GLB, track, decoders and test audio.
+- `blender/escena.py`: procedural source of the scene; regenerating it overwrites manual changes.
+- `blender/export_glb.py`: exports the `.blend` file to GLB.
+- `docs/media/`: project image and demo.
 
-Para exportar en macOS:
+To export on macOS:
 
 ```sh
 /Applications/Blender.app/Contents/MacOS/Blender -b blender/circuito.blend --python blender/export_glb.py
 ```
 
-Conserva los nombres de nodos usados por el juego y sincroniza `blender/track.json` con `web/public/track.json` al cambiar el trazado.
+Keep the node names the game relies on, and sync `blender/track.json` with `web/public/track.json` whenever the layout changes.
+
+## License
+
+[MIT](LICENSE)
